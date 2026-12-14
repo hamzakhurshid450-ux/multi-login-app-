@@ -19,11 +19,15 @@ jobs:
         with:
           channel: 'stable'
       - run: flutter create --platforms=android . --project-name multi_login_app --org com.example
-      - name: Configure AndroidX WebKit Multi-Profile
-        run: |
+      - run: |
           cp android_custom/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
           mkdir -p android/app/src/main/kotlin/com/example/multi_login_app
           cp android_custom/MainActivity.kt android/app/src/main/kotlin/com/example/multi_login_app/MainActivity.kt
           cp android_custom/MultiProfileWebView.kt android/app/src/main/kotlin/com/example/multi_login_app/MultiProfileWebView.kt
-          if [ -f android/app/build.gradle.kts ]; then
-            echo 'dependencies { implementation("androidx.webkit:webkit:1.
+          if [ -f android/app/build.gradle.kts ]; then printf '\ndependencies { implementation("androidx.webkit:webkit:1.12.1") }\n' >> android/app/build.gradle.kts; else printf '\ndependencies { implementation "androidx.webkit:webkit:1.12.1" }\n' >> android/app/build.gradle; fi
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
