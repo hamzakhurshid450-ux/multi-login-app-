@@ -1,0 +1,29 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main, master ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -o multi_login_flutter_app.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+      - run: flutter create --platforms=android . --project-name multi_login_app --org com.example
+      - name: Configure AndroidX WebKit Multi-Profile
+        run: |
+          cp android_custom/AndroidManifest.xml android/app/src/main/AndroidManifest.xml
+          mkdir -p android/app/src/main/kotlin/com/example/multi_login_app
+          cp android_custom/MainActivity.kt android/app/src/main/kotlin/com/example/multi_login_app/MainActivity.kt
+          cp android_custom/MultiProfileWebView.kt android/app/src/main/kotlin/com/example/multi_login_app/MultiProfileWebView.kt
+          if [ -f android/app/build.gradle.kts ]; then
+            echo 'dependencies { implementation("androidx.webkit:webkit:1.
